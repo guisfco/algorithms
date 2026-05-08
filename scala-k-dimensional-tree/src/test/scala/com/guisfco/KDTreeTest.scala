@@ -190,3 +190,119 @@ class KDTreeTest extends munit.FunSuite:
     assertEquals(nearest.x, 2.0)
     assertEquals(nearest.y, 1.0)
   }
+
+  test("should delete leaf node") {
+    val tree = new KDTree()
+
+    tree.insert(10, 10)
+    tree.insert(5, 5)
+    tree.insert(15, 15)
+
+    tree.delete(5, 5)
+
+    assert(!tree.contains(5, 5))
+    assert(tree.contains(10, 10))
+    assert(tree.contains(15, 15))
+  }
+
+  test("should delete root node") {
+    val tree = new KDTree()
+
+    tree.insert(10, 10)
+    tree.insert(5, 5)
+    tree.insert(15, 15)
+
+    tree.delete(10, 10)
+
+    assert(!tree.contains(10, 10))
+    assert(tree.contains(5, 5))
+    assert(tree.contains(15, 15))
+  }
+
+  test("should delete node with right subtree") {
+    val tree = new KDTree()
+
+    tree.insert(30, 40)
+    tree.insert(20, 30)
+    tree.insert(40, 50)
+    tree.insert(35, 45)
+
+    tree.delete(30, 40)
+
+    assert(!tree.contains(30, 40))
+
+    assert(tree.contains(20, 30))
+    assert(tree.contains(40, 50))
+    assert(tree.contains(35, 45))
+  }
+
+  test("should delete node with only left subtree") {
+    val tree = new KDTree()
+
+    tree.insert(10, 10)
+    tree.insert(5, 5)
+    tree.insert(2, 2)
+
+    tree.delete(5, 5)
+
+    assert(!tree.contains(5, 5))
+
+    assert(tree.contains(10, 10))
+    assert(tree.contains(2, 2))
+  }
+
+  test("should handle delete on empty tree") {
+    val tree = new KDTree()
+
+    tree.delete(10, 10)
+
+    assert(!tree.contains(10, 10))
+  }
+
+  test("should ignore delete of non existing point") {
+    val tree = new KDTree()
+
+    tree.insert(1, 1)
+    tree.insert(2, 2)
+
+    tree.delete(99, 99)
+
+    assert(tree.contains(1, 1))
+    assert(tree.contains(2, 2))
+  }
+
+  test("should delete single node tree") {
+    val tree = new KDTree()
+
+    tree.insert(5, 5)
+
+    tree.delete(5, 5)
+
+    assert(!tree.contains(5, 5))
+  }
+
+  test("should delete only one duplicate point") {
+    val tree = new KDTree()
+
+    tree.insert(7, 7)
+    tree.insert(7, 7)
+
+    tree.delete(7, 7)
+
+    assert(tree.contains(7, 7))
+  }
+
+  test("should still find nearest after deletion") {
+    val tree = new KDTree()
+
+    tree.insert(2, 3)
+    tree.insert(4, 2)
+    tree.insert(5, 5)
+
+    tree.delete(2, 3)
+
+    val nearest = tree.nearest(3, 3)
+
+    assertEquals(nearest.x, 4.0)
+    assertEquals(nearest.y, 2.0)
+  }

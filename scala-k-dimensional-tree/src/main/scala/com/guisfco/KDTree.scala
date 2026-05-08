@@ -1,6 +1,9 @@
 package com.guisfco
 
 class KDTree:
+  private val X_AXIS = 0
+  private val Y_AXIS = 1
+
   private var root: Node = null
 
   def insert(x: Double, y: Double): Unit =
@@ -24,6 +27,81 @@ class KDTree:
         node.right = insert(node.right, x, y, depth + 1)
 
     node
+
+  def delete(x: Double, y: Double): Unit =
+    root = delete(root, x, y, 0)
+
+  private def delete(node: Node, x: Double, y: Double, depth: Int): Node =
+    if node == null then
+      return null
+
+    val compareX = shouldCompareX(depth)
+
+    if node.x == x && node.y == y then
+      val currentDimension = if compareX then X_AXIS else Y_AXIS
+
+      if node.right != null then
+        val min = findMin(node.right, currentDimension, depth + 1)
+        node.x = min.x
+        node.y = min.y
+        node.right = delete(node.right, min.x, min.y, depth + 1)
+        return node
+
+      if node.left != null then
+        val min = findMin(node.left, currentDimension, depth + 1)
+        node.x = min.x
+        node.y = min.y
+        node.right = delete(node.left, min.x, min.y, depth + 1)
+        node.left = null
+        return node
+
+      return null
+
+    if compareX then
+      if x < node.x then
+        node.left = delete(node.left, x, y, depth + 1)
+      else
+        node.right = delete(node.right, x, y, depth + 1)
+    else
+      if y < node.y then
+        node.left = delete(node.left, x, y, depth + 1)
+      else
+        node.right = delete(node.right, x, y, depth + 1)
+
+    node
+
+  private def findMin(node: Node, targetDimension: Int, depth: Int): Node =
+    if node == null then
+      return null
+
+    val currentDimension = depth % 2
+
+    if currentDimension == targetDimension then
+      if node.left == null then
+        return node
+      return findMin(node.left, targetDimension, depth + 1)
+
+    val leftMin = findMin(node.left, targetDimension, depth + 1)
+    val rightMin = findMin(node.right, targetDimension, depth + 1)
+
+    minNode(node, leftMin, rightMin, targetDimension)
+
+  private def minNode(currentNode: Node, leftMin: Node, rightMin: Node, dimension: Int): Node =
+    var smallest = currentNode
+
+    if leftMin != null && isSmallerByDimension(leftMin, smallest, dimension) then
+      smallest = leftMin
+
+    if rightMin != null && isSmallerByDimension(rightMin, smallest, dimension) then
+      smallest = rightMin
+
+    smallest
+
+  private def isSmallerByDimension(firstNode: Node, secondNode: Node, dimension: Int): Boolean =
+    if dimension == X_AXIS then
+      firstNode.x < secondNode.x
+    else
+      firstNode.y < secondNode.y
 
   def contains(x: Double, y: Double): Boolean =
     contains(root, x, y, 0)

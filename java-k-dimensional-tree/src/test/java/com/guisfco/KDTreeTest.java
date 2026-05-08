@@ -210,4 +210,129 @@ class KDTreeTest {
         assertEquals(2, nearest.x);
         assertEquals(1, nearest.y);
     }
+
+    @Test
+    void shouldDeleteLeafNode() {
+        var tree = new KDTree();
+
+        tree.insert(10, 10);
+        tree.insert(5, 5);
+        tree.insert(15, 15);
+
+        tree.delete(5, 5);
+
+        assertFalse(tree.contains(5, 5));
+        assertTrue(tree.contains(10, 10));
+        assertTrue(tree.contains(15, 15));
+    }
+
+    @Test
+    void shouldDeleteRootNode() {
+        var tree = new KDTree();
+
+        tree.insert(10, 10);
+        tree.insert(5, 5);
+        tree.insert(15, 15);
+
+        tree.delete(10, 10);
+
+        assertFalse(tree.contains(10, 10));
+        assertTrue(tree.contains(5, 5));
+        assertTrue(tree.contains(15, 15));
+    }
+
+    @Test
+    void shouldDeleteNodeWithRightSubtree() {
+        var tree = new KDTree();
+
+        tree.insert(30, 40);
+        tree.insert(20, 30);
+        tree.insert(40, 50);
+        tree.insert(35, 45);
+
+        tree.delete(30, 40);
+
+        assertFalse(tree.contains(30, 40));
+
+        assertTrue(tree.contains(20, 30));
+        assertTrue(tree.contains(40, 50));
+        assertTrue(tree.contains(35, 45));
+    }
+
+    @Test
+    void shouldDeleteNodeWithOnlyLeftSubtree() {
+        var tree = new KDTree();
+
+        tree.insert(10, 10);
+        tree.insert(5, 5);
+        tree.insert(2, 2);
+
+        tree.delete(5, 5);
+
+        assertFalse(tree.contains(5, 5));
+
+        assertTrue(tree.contains(10, 10));
+        assertTrue(tree.contains(2, 2));
+    }
+
+    @Test
+    void shouldHandleDeleteOnEmptyTree() {
+        var tree = new KDTree();
+
+        tree.delete(10, 10);
+
+        assertFalse(tree.contains(10, 10));
+    }
+
+    @Test
+    void shouldIgnoreDeleteOfNonExistingPoint() {
+        var tree = new KDTree();
+
+        tree.insert(1, 1);
+        tree.insert(2, 2);
+
+        tree.delete(99, 99);
+
+        assertTrue(tree.contains(1, 1));
+        assertTrue(tree.contains(2, 2));
+    }
+
+    @Test
+    void shouldDeleteSingleNodeTree() {
+        var tree = new KDTree();
+
+        tree.insert(5, 5);
+
+        tree.delete(5, 5);
+
+        assertFalse(tree.contains(5, 5));
+    }
+
+    @Test
+    void shouldDeleteOnlyOneDuplicatePoint() {
+        var tree = new KDTree();
+
+        tree.insert(7, 7);
+        tree.insert(7, 7);
+
+        tree.delete(7, 7);
+
+        assertTrue(tree.contains(7, 7));
+    }
+
+    @Test
+    void shouldStillFindNearestAfterDeletion() {
+        var tree = new KDTree();
+
+        tree.insert(2, 3);
+        tree.insert(4, 2);
+        tree.insert(5, 5);
+
+        tree.delete(2, 3);
+
+        var nearest = tree.nearest(3, 3);
+
+        assertEquals(4, nearest.x);
+        assertEquals(2, nearest.y);
+    }
 }

@@ -2,6 +2,9 @@ package com.guisfco;
 
 public class KDTree {
 
+    private static final int X_AXIS = 0;
+    private static final int Y_AXIS = 0;
+
     private Node root;
 
     public void insert(double x, double y) {
@@ -30,6 +33,118 @@ public class KDTree {
         }
 
         return node;
+    }
+
+    public void delete(double x, double y) {
+        root = delete(root, x, y, 0);
+    }
+
+    private Node delete(Node node, double x, double y, int depth) {
+        if (node == null) {
+            return null;
+        }
+
+        boolean compareX = shouldCompareX(depth);
+
+        if (node.x == x && node.y == y) {
+            int currentDimension = compareX ? X_AXIS : Y_AXIS;
+
+            // Node has right subtree
+            if (node.right != null) {
+                // Find minimum node in current dimension
+                Node min = findMin(node.right, currentDimension, depth + 1);
+
+                // Replace current node values
+                node.x = min.x;
+                node.y = min.y;
+
+                // Remove duplicated node from right subtree
+                node.right = delete(node.right, min.x, min.y, depth + 1);
+
+                return node;
+            }
+
+            // Node only has left subtree
+            if (node.left != null) {
+                Node min = findMin(node.left, currentDimension, depth + 1);
+
+                // Replace current node values
+                node.x = min.x;
+                node.y = min.y;
+
+                // Move left subtree to right subtree after deletion
+                node.right = delete(node.left, min.x, min.y, depth + 1);
+
+                node.left = null;
+
+                return node;
+            }
+
+            // Leaf node
+            return null;
+        }
+
+        // Keep searching the correct node
+        if (compareX) {
+            if (x < node.x) {
+                node.left = delete(node.left, x, y, depth + 1);
+            } else {
+                node.right = delete(node.right, x, y, depth + 1);
+            }
+        } else {
+            if (y < node.y) {
+                node.left = delete(node.left, x, y, depth + 1);
+            } else {
+                node.right = delete(node.right, x, y, depth + 1);
+            }
+        }
+
+        return node;
+    }
+
+    private Node findMin(Node node, int targetDimension, int depth) {
+        if (node == null) {
+            return null;
+        }
+
+        int currentDimension = depth % 2;
+
+        // If true, minimum must be on left subtree
+        if (currentDimension == targetDimension) {
+            if (node.left == null) {
+                return node;
+            }
+
+            return findMin(node.left, targetDimension, depth + 1);
+        }
+
+        // Otherwise, need to search both subtrees
+        Node leftMin = findMin(node.left, targetDimension, depth + 1);
+        Node rightMin = findMin(node.right, targetDimension, depth + 1);
+
+        return minNode(node, leftMin, rightMin, targetDimension);
+    }
+
+    private Node minNode(Node currentNode, Node leftMin, Node rightMin, int dimension) {
+        Node smallest = currentNode;
+
+        if (leftMin != null && isSmallerByDimension(leftMin, smallest, dimension)) {
+            smallest = leftMin;
+        }
+
+        if (rightMin != null && isSmallerByDimension(rightMin, smallest, dimension)) {
+            smallest = rightMin;
+        }
+
+        return smallest;
+    }
+
+    private boolean isSmallerByDimension(Node firstNode, Node secondNode, int dimension) {
+        if (dimension == X_AXIS) {
+            return firstNode.x < secondNode.x;
+        }
+
+        return firstNode.y < secondNode.y;
     }
 
     public boolean contains(double x, double y) {

@@ -1,5 +1,5 @@
 package com.guisfco
 
-class Node(val x: Double, val y: Double):
+class Node(var x: Double, var y: Double):
   var left: Node = null
   var right: Node = null
