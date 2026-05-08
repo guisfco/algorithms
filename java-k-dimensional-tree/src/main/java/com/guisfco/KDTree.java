@@ -3,7 +3,7 @@ package com.guisfco;
 public class KDTree {
 
     private static final int X_AXIS = 0;
-    private static final int Y_AXIS = 0;
+    private static final int Y_AXIS = 1;
 
     private Node root;
 
